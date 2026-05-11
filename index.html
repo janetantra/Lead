@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Lead Tracker</title>
+<meta name="description" content="CRM for Final Expense Leads and Payment Clients">
+<meta name="theme-color" content="#5b8df6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lead Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d10;--surface:#16161a;--surface2:#1e1e24;--surface3:#26262e;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --text:#eeeef2;--text2:#8888a0;--text3:#484858;
+  --accent:#5b8df6;--accent-dim:rgba(91,141,246,0.13);
+  --red:#f06060;--red-dim:rgba(240,96,96,0.13);
+  --amber:#e8a045;--amber-dim:rgba(232,160,69,0.13);
+  --green:#48c774;--green-dim:rgba(72,199,116,0.13);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.13);
+  --r:10px;--rs:6px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:224px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.main{flex:1;overflow-y:auto;padding:28px 28px 60px}
+.sb-logo{padding:22px 20px 20px;border-bottom:1px solid var(--border)}
+.sb-logo-title{font-size:14px;font-weight:600;letter-spacing:-.3px}
+.sb-logo-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
+.sb-section{padding:18px 12px 4px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .12s;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent);background:var(--accent-dim);border-left-color:var(--accent)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--surface3);color:var(--text2);padding:1px 6px;border-radius:99px;font-family:var(--mono)}
+.nav-badge.red{background:var(--red-dim);color:var(--red)}
+.sb-div{height:1px;background:var(--border);margin:10px 16px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.page-title{font-size:20px;font-weight:600;letter-spacing:-.5px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);width:14px;height:14px;pointer-events:none}
+.search-wrap input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px 7px 32px;color:var(--text);font-family:var(--font);font-size:13px;width:220px;outline:none;transition:border .12s}
+.search-wrap input:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;transition:all .12s;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--surface3)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#6f9ff8;border-color:#6f9ff8}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-purple{border-color:var(--purple);color:var(--purple)}
+.btn-purple:hover{background:var(--purple-dim)}
+.btn svg{width:14px;height:14px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.stat-val{font-size:22px;font-weight:600;letter-spacing:-1px;font-family:var(--mono)}
+.c-red{color:var(--red)}.c-green{color:var(--green)}.c-amber{color:var(--amber)}.c-blue{color:var(--accent)}
+.contact-list{display:flex;flex-direction:column;gap:6px}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .12s}
+.contact-card:hover,.contact-card.is-open{border-color:var(--border2)}
+.contact-header{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;user-select:none}
+.avatar{width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:var(--mono)}
+.av-blue{background:var(--accent-dim);color:var(--accent)}
+.av-amber{background:var(--amber-dim);color:var(--amber)}
+.av-red{background:var(--red-dim);color:var(--red)}
+.av-green{background:var(--green-dim);color:var(--green)}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-meta{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;font-family:var(--mono)}
+.status-pill{font-size:11px;padding:3px 9px;border-radius:99px;white-space:nowrap;max-width:175px;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);flex-shrink:0}
+.pill-red{background:var(--red-dim);color:var(--red)}
+.pill-amber{background:var(--amber-dim);color:var(--amber)}
+.pill-green{background:var(--green-dim);color:var(--green)}
+.pill-blue{background:var(--accent-dim);color:var(--accent)}
+.chevron{color:var(--text3);transition:transform .18s;flex-shrink:0;width:15px;height:15px}
+.chevron.open{transform:rotate(180deg)}
+.contact-body{border-top:1px solid var(--border);padding:16px;display:none}
+.contact-body.open{display:block}
+.sec-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin:14px 0 9px;display:flex;align-items:center;gap:6px}
+.sec-label:first-child{margin-top:0}
+.sec-label svg{width:13px;height:13px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:4px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f-full{grid-column:1/-1}
+.f-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+.f input,.f textarea,.f select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;width:100%;transition:border .12s}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--accent);background:var(--surface3)}
+.f textarea{resize:vertical;min-height:58px;line-height:1.5}
+.f select option{background:var(--surface2)}
+.save-flash{font-size:11px;color:var(--green);font-family:var(--mono);opacity:0;transition:opacity .3s;margin-left:6px}
+.save-flash.show{opacity:1}
+.history-wrap{background:var(--surface2);border-radius:var(--rs);padding:10px 12px;margin-bottom:4px;max-height:220px;overflow-y:auto}
+.history-item{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.history-item:last-child{border-bottom:none;padding-bottom:0}
+.history-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.history-content{flex:1;min-width:0}
+.history-status{font-size:12px;color:var(--text);line-height:1.4}
+.history-time{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.history-empty{font-size:12px;color:var(--text3);text-align:center;padding:8px}
+.note-item{background:var(--surface2);border-radius:var(--rs);padding:8px 10px;margin-bottom:5px;position:relative}
+.note-date{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:2px}
+.note-text{font-size:13px;color:var(--text2);line-height:1.5;padding-right:22px}
+.note-del{position:absolute;top:6px;right:7px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;line-height:1;padding:2px}
+.note-del:hover{color:var(--red)}
+.add-note-row{display:flex;gap:6px;margin-top:6px}
+.add-note-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border .12s}
+.add-note-row input:focus{border-color:var(--accent)}
+.card-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.last-upd{font-size:11px;color:var(--text3);font-family:var(--mono);margin-left:auto}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:22px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:16px}
+.modal .fg{grid-template-columns:1fr}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.report-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;font-family:var(--mono);font-size:12px;line-height:1.75;white-space:pre-wrap;max-height:520px;overflow-y:auto;color:var(--text2);margin-top:16px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:5px 13px;font-size:12px;cursor:pointer;color:var(--text2);transition:all .12s;font-family:var(--mono);user-select:none}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.custom-range{display:none;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.custom-range.show{display:flex}
+.custom-range input[type=date]{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:6px 9px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;color-scheme:dark}
+.custom-range input[type=date]:focus{border-color:var(--accent)}
+.custom-range label{font-size:12px;color:var(--text3)}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--text3);padding:36px;font-size:13px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:9px 15px;font-size:12px;z-index:999;transform:translateY(14px);opacity:0;transition:all .2s;pointer-events:none;font-family:var(--mono)}
+.toast.show{transform:translateY(0);opacity:1}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:100;padding:4px 0 env(safe-area-inset-bottom,0)}
+.mn-inner{display:flex;justify-content:space-around}
+.mn-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 16px;cursor:pointer;color:var(--text3);font-size:10px;transition:color .12s;user-select:none}
+.mn-item svg{width:20px;height:20px}
+.mn-item.active{color:var(--accent)}
+@media(max-width:640px){
+  .sidebar{display:none}
+  .mobile-nav{display:block}
+  .main{padding:14px 14px 72px}
+  .fg{grid-template-columns:1fr}
+  .report-grid{grid-template-columns:1fr}
+  .search-wrap input{width:160px}
+  .status-pill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-title">Lead Tracker</div>
+    <div class="sb-logo-sub">Insurance CRM</div>
+  </div>
+  <div class="sb-section">Contacts</div>
+  <div class="nav-item active" id="nav-leads" onclick="navigate('leads')">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Final Expense Leads
+    <span class="nav-badge" id="badge-leads">0</span>
+  </div>
+  <div class="nav-item" id="nav-payment" onclick="navigate('payment')">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Payment Clients
+    <span class="nav-badge red" id="badge-payment">0</span>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-section">Tools</div>
+  <div class="nav-item" id="nav-report" onclick="navigate('report')">
+    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Generate Report
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- LEADS TAB -->
+  <div id="tab-leads">
+    <div class="page-header">
+      <div class="page-title">Final Expense Leads</div>
+      <div class="page-actions">
+        <div class="search-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-leads" placeholder="Search leads…" oninput="renderList('lead')">
+        </div>
+        <button class="btn btn-primary" onclick="openAdd('lead')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Lead
+        </button>
+      </div>
+    </div>
+    <div class="stats-row" id="stats-leads"></div>
+    <div class="contact-list" id="list-leads"></div>
+  </div>
+
+  <!-- PAYMENT TAB -->
+  <div id="tab-payment" style="display:none">
+    <div class="page-header">
+      <div class="page-title">Payment Clients</div>
+      <div class="page-actions">
+        <div class="search-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-payment" placeholder="Search clients…" oninput="renderList('payment')">
+        </div>
+        <button class="btn btn-primary" onclick="openAdd('payment')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client
+        </button>
+      </div>
+    </div>
+    <div class="stats-row" id="stats-payment"></div>
+    <div class="contact-list" id="list-payment"></div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div id="tab-report" style="display:none">
+    <div class="page-header"><div class="page-title">Generate Report</div></div>
+    <div class="report-grid">
+      <div class="f">
+        <div class="f-lbl">Report type</div>
+        <select id="report-type">
+          <option value="full">All contacts (both groups)</option>
+          <option value="lead">Final Expense Leads only</option>
+          <option value="payment">Payment Clients only</option>
+          <option value="priority">High priority / blocked</option>
+          <option value="callback">Scheduled call-backs</option>
+          <option value="cancel">Wants to cancel</option>
+          <option value="resolved">Resolved / closed</option>
+        </select>
+      </div>
+      <div class="f">
+        <div class="f-lbl">Agent name</div>
+        <input type="text" id="report-agent" placeholder="Your name">
+      </div>
+      <div class="f" style="grid-column:1/-1">
+        <div class="f-lbl">Additional notes for client</div>
+        <textarea id="report-notes" placeholder="Context, follow-ups, next steps…"></textarea>
+      </div>
+    </div>
+
+    <div class="f-lbl" style="margin-bottom:8px">Filter by date of status update</div>
+    <div class="chip-row">
+      <div class="chip active" data-range="today" onclick="setChip(this)">Today</div>
+      <div class="chip" data-range="yesterday" onclick="setChip(this)">Yesterday</div>
+      <div class="chip" data-range="week" onclick="setChip(this)">Last 7 days</div>
+      <div class="chip" data-range="month" onclick="setChip(this)">This month</div>
+      <div class="chip" data-range="all" onclick="setChip(this)">All time</div>
+      <div class="chip" data-range="custom" onclick="setChip(this)">Custom range</div>
+    </div>
+    <div class="custom-range" id="custom-range">
+      <label>From</label><input type="date" id="date-from">
+      <label>To</label><input type="date" id="date-to">
+    </div>
+
+    <div class="report-actions">
+      <button class="btn btn-primary" onclick="generateReport()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Generate
+      </button>
+      <button class="btn btn-purple" onclick="copyReport()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy
+      </button>
+      <button class="btn" onclick="downloadReport()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download .txt
+      </button>
+    </div>
+    <div id="report-output" style="display:none">
+      <div class="report-box" id="report-text"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mn-inner">
+    <div class="mn-item active" id="mnav-leads" onclick="navigate('leads')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Leads
+    </div>
+    <div class="mn-item" id="mnav-payment" onclick="navigate('payment')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Payments
+    </div>
+    <div class="mn-item" id="mnav-report" onclick="navigate('report')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Report
+    </div>
+  </div>
+</nav>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Contact</div>
+    <div class="fg">
+      <div class="f f-full"><div class="f-lbl">Full name *</div><input id="new-name" placeholder="Full name"></div>
+      <div class="f f-full"><div class="f-lbl">Phone number</div><input id="new-phone" placeholder="000-000-0000"></div>
+      <div class="f f-full"><div class="f-lbl">Date of birth</div><input id="new-dob" placeholder="M/D/YY"></div>
+      <div class="f f-full"><div class="f-lbl">Insurance company / carrier</div><input id="new-insurer" placeholder="e.g. Royal Neighbors, AIG…"></div>
+      <div class="f f-full"><div class="f-lbl">Policy / account #</div><input id="new-policy" placeholder="Optional"></div>
+      <div class="f f-full"><div class="f-lbl">Family / alternate contacts</div><input id="new-family" placeholder="e.g. Daughter: Jane, Brother: Bob"></div>
+      <div class="f f-full"><div class="f-lbl">FaceTime / call notes</div><input id="new-facetime" placeholder="Has FaceTime, no FaceTime…"></div>
+      <div class="f f-full"><div class="f-lbl">Priority level</div>
+        <select id="new-priority">
+          <option value="amber">🟠 Normal</option>
+          <option value="red">🔴 High priority / blocked</option>
+          <option value="green">🟢 Resolved</option>
+          <option value="blue">🔵 New lead</option>
+        </select>
+      </div>
+      <div class="f f-full"><div class="f-lbl">Most recent status *</div><input id="new-status" placeholder="What happened on last contact attempt…"></div>
+      <div class="f f-full"><div class="f-lbl">Issue / action needed</div><textarea id="new-issue" placeholder="What needs to happen next…"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAdd()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNew()">Add Contact</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DATA SEED
+   Each contact stores statusHistory: [{status, ts}]
+   ts = ISO string so we can filter by date
+   ========================================================= */
+const T = new Date().toISOString(); // seed timestamp = today
+
+function mkH(s){ return [{status:s, ts:T}]; }
+
+const SEED = [
+  // ── FINAL EXPENSE LEADS ─────────────────────────────────
+  {id:1,name:"Teriliei Locklear",phone:"910-852-2306",dob:"7/27/52",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Kept hanging up, sent sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Kept hanging up, sent sms")},
+  {id:2,name:"Michael Golden",phone:"870-265-6831",dob:"3/28/58",family:"Daughter: Melinda",insurer:"",policy:"",facetime:"",priority:"blue",status:"Straight to voicemail, sent sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Straight to voicemail, sent sms")},
+  {id:3,name:"Mark Douglas",phone:"314-814-9944",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Said to call back around 4pm (same thing)",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Said to call back around 4pm (same thing)")},
+  {id:4,name:"Conrad Johnson Jr",phone:"281-725-4863",dob:"7/4/41",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer, sent sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer, sent sms")},
+  {id:5,name:"Myrtle Lynette Taylor",phone:"580-458-1691",dob:"11/20/65",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Straight to voicemail, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Straight to voicemail, left sms")},
+  {id:6,name:"Virginia B. Hill",phone:"870-224-5139",dob:"3/22/48",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer, left sms")},
+  {id:7,name:"Elizabeth Ellen Garner",phone:"870-230-2549",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer, left sms")},
+  {id:8,name:"Dolores Alcocer",phone:"210-254-2718",dob:"11/7/46",family:"TX",insurer:"",policy:"",facetime:"",priority:"blue",status:"Straight to vm, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Straight to vm, left sms")},
+  {id:9,name:"Stephen Smith",phone:"870-830-9178",dob:"8/25/56",family:"AR",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer, left sms")},
+  {id:10,name:"Valerie",phone:"557-236-3741",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Straight to vm, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Straight to vm, left sms")},
+  {id:11,name:"Sharon Ortung",phone:"302-653-4237",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer, left sms")},
+  {id:12,name:"Danny Parker",phone:"423-887-3102",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Straight to vm, left sms",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Straight to vm, left sms")},
+  {id:13,name:"Rose Mecalla",phone:"770-374-0859",dob:"",family:"Daughter: Angelica",insurer:"",policy:"",facetime:"",priority:"blue",status:"Call back tomorrow 3pm",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Call back tomorrow 3pm")},
+  {id:14,name:"Bertha Burton",phone:"785-633-4035",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"No answer",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("No answer")},
+  {id:15,name:"Carmen",phone:"432-256-1271",dob:"Him: 5/17/51 / Her: 5/18/54",family:"",insurer:"",policy:"",facetime:"",priority:"blue",status:"Husband answered — call back some other time (hung up)",issue:"",notes:[],group:"lead",updatedAt:T,statusHistory:mkH("Husband answered — call back some other time (hung up)")},
+  // ── PAYMENT CLIENTS ─────────────────────────────────────
+  {id:20,name:"Alvin Fair",phone:"870-370-5543",dob:"",family:"",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"Called, still no answer",priority:"red",status:"Can't call anymore, seems blocked",issue:"Invalid payment info. Needs conference call — bring agent on when reached.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Can't call anymore, seems blocked")},
+  {id:21,name:"Marion Harris",phone:"559-880-8436",dob:"",family:"",insurer:"AIG Corebridge Life Insurance",policy:"",facetime:"",priority:"amber",status:"No answer, left text, no vm available",issue:"Missed payment. Need bank routing and account number.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left text, no vm available")},
+  {id:22,name:"Deshuna Sharp",phone:"909-609-9605",dob:"",family:"",insurer:"Royal Neighbors",policy:"",facetime:"Has FaceTime, seems to hang up",priority:"amber",status:"No answer, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left txt")},
+  {id:23,name:"Cornell Grant",phone:"803-397-1018",dob:"",family:"",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"No FaceTime",priority:"amber",status:"No answer, left vm and txt",issue:"Missed payment.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and txt")},
+  {id:24,name:"Patricia Ann Luke",phone:"765-639-7001",dob:"",family:"",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"No FaceTime",priority:"amber",status:"Straight to vm, left vm and text",issue:"Missed payment.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Straight to vm, left vm and text")},
+  {id:25,name:"Ronald Lemaster",phone:"937-920-0677",dob:"",family:"",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"No FaceTime",priority:"amber",status:"No idea what we're talking about, left txt",issue:"Missed payment.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No idea what we're talking about, left txt")},
+  {id:26,name:"Lisa N Wilson",phone:"334-544-8260",dob:"",family:"",insurer:"",policy:"",facetime:"Has FaceTime",priority:"amber",status:"Next Monday might be able to pay",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Next Monday might be able to pay")},
+  {id:27,name:"Dana L Martin",phone:"260-330-0871",dob:"",family:"",insurer:"",policy:"",facetime:"Called, no answer",priority:"amber",status:"No idea what insurance we're talking about. No answer, full mailbox, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No idea what insurance we're talking about. No answer, full mailbox, left txt")},
+  {id:28,name:"Georgia William Holmes",phone:"801-334-0287",dob:"",family:"",insurer:"Citizens Inc. (CICA)",policy:"",facetime:"No FaceTime",priority:"amber",status:"Ear piercing tone then nothing, left message",issue:"Payment issue.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Ear piercing tone then nothing, left message")},
+  {id:29,name:"Mikel Alton",phone:"405-856-8165",dob:"",family:"Brother: Jesse Coudrey (405-827-7332)",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"No FaceTime",priority:"red",status:"Wrong number possibly. Brother says 'not around anymore'.",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Wrong number possibly. Brother says 'not around anymore'.")},
+  {id:30,name:"Sheila Hardman",phone:"918-727-5525",dob:"",family:"",insurer:"Citizens Inc. (CICA)",policy:"",facetime:"No FaceTime",priority:"amber",status:"Straight to vm, left vm and txt",issue:"Payment issue. Need correct payment info.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Straight to vm, left vm and txt")},
+  {id:31,name:"Paul Lashley",phone:"903-337-9721",dob:"",family:"",insurer:"Corebridge AIG Life Insurance",policy:"",facetime:"No FaceTime",priority:"red",status:"Bad number",issue:"Payment issue.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Bad number")},
+  {id:32,name:"William Gholson",phone:"804-478-0168",dob:"",family:"",insurer:"Royal Neighbors Life Insurance",policy:"",facetime:"No FaceTime",priority:"red",status:"Can't call, gets hung up immediately, left txt",issue:"Payment issue.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Can't call, gets hung up immediately, left txt")},
+  {id:33,name:"Allan Andres",phone:"302-272-7305",dob:"",family:"",insurer:"Transamerica",policy:"",facetime:"",priority:"amber",status:"No answer, left vm and txt",issue:"Payment of $188.50 not received.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and txt")},
+  {id:34,name:"Louis Schneider",phone:"405-535-0693",dob:"",family:"",insurer:"CICA",policy:"#200072604",facetime:"",priority:"amber",status:"No answer, left vm and txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and txt")},
+  {id:35,name:"Tiffany Hood",phone:"312-391-4602",dob:"",family:"",insurer:"Ethos",policy:"",facetime:"",priority:"amber",status:"Said call back at 5:30pm. Today: no answer, left vm & txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Said call back at 5:30pm. Today: no answer, left vm & txt")},
+  {id:36,name:"Dusenge Tuyishme",phone:"316-883-2580",dob:"",family:"",insurer:"Ethos",policy:"",facetime:"",priority:"amber",status:"No answer, left vm and txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and txt")},
+  {id:37,name:"TuTulu P. Halalio",phone:"310-200-4945",dob:"",family:"",insurer:"GTLI",policy:"",facetime:"Can't call, clicks immediately (blocked)",priority:"red",status:"Can't call, seemingly blocked",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Can't call, seemingly blocked")},
+  {id:38,name:"Darlene Reed",phone:"302-627-2058",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"amber",status:"Person not able to receive calls, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Person not able to receive calls, left txt")},
+  {id:39,name:"Michael Dearon",phone:"769-284-2368",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"amber",status:"No answer, full mailbox, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, full mailbox, left txt")},
+  {id:40,name:"Aaya Ross",phone:"704-870-1464",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"green",status:"Solved — purchased another policy!",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Solved — purchased another policy!")},
+  {id:41,name:"Sharon Meyer",phone:"573-261-4022",dob:"",family:"",insurer:"",policy:"",facetime:"",priority:"amber",status:"Change to routing account still pending",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Change to routing account still pending")},
+  {id:42,name:"Diane Leciani",phone:"479-981-0503",dob:"",family:"",insurer:"Royal Neighbors",policy:"",facetime:"",priority:"amber",status:"No answer, left vm and text",issue:"Wants to cancel.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and text")},
+  {id:43,name:"Patricia Bailey",phone:"530-333-2722",dob:"",family:"",insurer:"American Amicable",policy:"",facetime:"",priority:"amber",status:"No answer, left vm and txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm and txt")},
+  {id:44,name:"Tametria Hamm",phone:"760-220-1807",dob:"",family:"",insurer:"Mutual of Omaha",policy:"",facetime:"",priority:"amber",status:"Can't call, said she can't pay and wants to cancel",issue:"Wants to cancel.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("Can't call, said she can't pay and wants to cancel")},
+  {id:45,name:"Carlos Alberto Morales",phone:"805-952-2436",dob:"",family:"",insurer:"Transamerica",policy:"",facetime:"",priority:"amber",status:"No answer, vm unavailable, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, vm unavailable, left txt")},
+  {id:46,name:"Emmett Eckart",phone:"580-643-0672",dob:"",family:"",insurer:"Trinity",policy:"143906GETrinity",facetime:"",priority:"amber",status:"No answer, vm unavailable, left txt",issue:"No account/unable to locate. Wants to cancel.",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, vm unavailable, left txt")},
+  {id:47,name:"William F Jiggetts",phone:"804-212-8612",dob:"",family:"",insurer:"Family Benefit",policy:"",facetime:"",priority:"amber",status:"No answer, left vm, left txt",issue:"",notes:[],group:"payment",updatedAt:T,statusHistory:mkH("No answer, left vm, left txt")},
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+function loadData(){
+  try{ const s=localStorage.getItem('ins_crm_v4'); if(s) return JSON.parse(s); }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function saveData(){
+  try{ localStorage.setItem('ins_crm_v4',JSON.stringify(contacts)); }catch(e){}
+  updateBadges();
+}
+
+let contacts = loadData();
+let openCards = new Set();
+let addTarget = 'lead';
+let currentTab = 'leads';
+let dateRange = 'today';
+let nextId = Math.max(0,...contacts.map(c=>c.id))+1;
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function ini(n){ return n.split(' ').map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?'; }
+function avCls(p){ return {red:'av-red',amber:'av-amber',green:'av-green',blue:'av-blue'}[p]||'av-amber'; }
+function pillCls(p){ return {red:'pill-red',green:'pill-green',blue:'pill-blue',amber:'pill-amber'}[p]||'pill-amber'; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtFull(iso){ if(!iso)return''; return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}); }
+function fmtShort(iso){ if(!iso)return''; return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2000);
+}
+function updateBadges(){
+  document.getElementById('badge-leads').textContent=contacts.filter(c=>c.group==='lead').length;
+  document.getElementById('badge-payment').textContent=contacts.filter(c=>c.group==='payment').length;
+}
+
+/* ── Date range logic ── */
+function sod(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function eod(d){ const x=new Date(d); x.setHours(23,59,59,999); return x; }
+function inRange(isoStr){
+  if(!isoStr) return false;
+  const d=new Date(isoStr), now=new Date();
+  if(dateRange==='all') return true;
+  if(dateRange==='today') return d>=sod(now)&&d<=eod(now);
+  if(dateRange==='yesterday'){ const y=new Date(now); y.setDate(y.getDate()-1); return d>=sod(y)&&d<=eod(y); }
+  if(dateRange==='week'){ const w=new Date(now); w.setDate(w.getDate()-6); return d>=sod(w); }
+  if(dateRange==='month'){ return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth(); }
+  if(dateRange==='custom'){
+    const f=document.getElementById('date-from').value;
+    const t=document.getElementById('date-to').value;
+    if(!f||!t) return true;
+    return d>=sod(new Date(f))&&d<=eod(new Date(t));
+  }
+  return true;
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function navigate(tab){
+  currentTab=tab;
+  ['leads','payment','report'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+    document.getElementById('nav-'+t)?.classList.toggle('active',t===tab);
+    document.getElementById('mnav-'+t)?.classList.toggle('active',t===tab);
+  });
+  if(tab!=='report') renderList(tab==='leads'?'lead':'payment');
+}
+
+/* =========================================================
+   RENDER — no destructive re-render of open cards
+   ========================================================= */
+function histHTML(c){
+  const hist=(c.statusHistory||[]).slice().reverse();
+  return hist.length
+    ? hist.map(h=>`<div class="history-item"><div class="history-dot"></div><div class="history-content"><div class="history-status">${esc(h.status)}</div><div class="history-time">${fmtFull(h.ts)}</div></div></div>`).join('')
+    : '<div class="history-empty">No history yet — updates will appear here.</div>';
+}
+function notesHTML(c){
+  return (c.notes||[]).map((n,i)=>`<div class="note-item"><div class="note-date">${esc(n.date)}</div><div class="note-text">${esc(n.text)}</div><button class="note-del" onclick="delNote(${c.id},${i})">&times;</button></div>`).join('');
+}
+
+function cardHTML(c, group){
+  const open=openCards.has(c.id);
+  return `
+<div class="contact-card${open?' is-open':''}" id="card-${c.id}">
+  <div class="contact-header" onclick="toggle(${c.id})">
+    <div class="avatar ${avCls(c.priority)}">${esc(ini(c.name))}</div>
+    <div class="contact-info">
+      <div class="contact-name">${esc(c.name)}</div>
+      <div class="contact-meta">${esc(c.phone)}${c.insurer?' · '+esc(c.insurer):''}</div>
+    </div>
+    <span class="status-pill ${pillCls(c.priority)}">${esc(c.status.slice(0,36))}${c.status.length>36?'…':''}</span>
+    <svg class="chevron${open?' open':''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="contact-body${open?' open':''}">
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Personal</div>
+    <div class="fg">
+      <div class="f"><div class="f-lbl">Full name</div><input value="${esc(c.name)}" onchange="upd(${c.id},'name',this.value);refreshHeader(${c.id},'${group}')"></div>
+      <div class="f"><div class="f-lbl">Phone</div><input value="${esc(c.phone)}" onchange="upd(${c.id},'phone',this.value)"></div>
+      <div class="f"><div class="f-lbl">Date of birth</div><input value="${esc(c.dob)}" placeholder="—" onchange="upd(${c.id},'dob',this.value)"></div>
+      <div class="f"><div class="f-lbl">Family / alt contacts</div><input value="${esc(c.family)}" placeholder="—" onchange="upd(${c.id},'family',this.value)"></div>
+    </div>
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Policy</div>
+    <div class="fg">
+      <div class="f"><div class="f-lbl">Carrier / company</div><input value="${esc(c.insurer)}" placeholder="—" onchange="upd(${c.id},'insurer',this.value)"></div>
+      <div class="f"><div class="f-lbl">Policy / acct #</div><input value="${esc(c.policy)}" placeholder="—" onchange="upd(${c.id},'policy',this.value)"></div>
+      <div class="f f-full"><div class="f-lbl">Issue / action needed</div><textarea onchange="upd(${c.id},'issue',this.value)">${esc(c.issue)}</textarea></div>
+    </div>
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contact Details</div>
+    <div class="fg">
+      <div class="f"><div class="f-lbl">FaceTime notes</div><input value="${esc(c.facetime)}" placeholder="—" onchange="upd(${c.id},'facetime',this.value)"></div>
+      <div class="f"><div class="f-lbl">Priority</div>
+        <select onchange="upd(${c.id},'priority',this.value);refreshHeader(${c.id},'${group}')">
+          <option value="amber" ${c.priority==='amber'?'selected':''}>🟠 Normal</option>
+          <option value="red"   ${c.priority==='red'?'selected':''}>🔴 High priority / blocked</option>
+          <option value="green" ${c.priority==='green'?'selected':''}>🟢 Resolved</option>
+          <option value="blue"  ${c.priority==='blue'?'selected':''}>🔵 New lead</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Most Recent Status
+      <span id="flash-${c.id}" class="save-flash">✓ saved</span>
+    </div>
+    <div class="fg">
+      <div class="f f-full">
+        <div class="f-lbl">Edit and press Enter (or click away) to log a new status update</div>
+        <input id="sinp-${c.id}" value="${esc(c.status)}" placeholder="What happened on last contact attempt…"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();commitStatus(${c.id},'${group}')}"
+          onblur="commitStatus(${c.id},'${group}')">
+      </div>
+    </div>
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Status History</div>
+    <div class="history-wrap" id="hist-${c.id}">${histHTML(c)}</div>
+
+    <div class="sec-label"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Notes (${(c.notes||[]).length})</div>
+    <div id="notes-${c.id}">${notesHTML(c)}</div>
+    <div class="add-note-row">
+      <input type="text" id="ni-${c.id}" placeholder="Type a note and press Enter or click Add…" onkeydown="if(event.key==='Enter')addNote(${c.id},'${group}')">
+      <button class="btn" onclick="addNote(${c.id},'${group}')">Add</button>
+    </div>
+
+    <div class="card-actions">
+      <button class="btn btn-danger" onclick="delContact(${c.id},'${group}')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Remove
+      </button>
+      <span class="last-upd">Updated ${fmtShort(c.updatedAt)}</span>
+    </div>
+  </div>
+</div>`;
+}
+
+function renderList(group){
+  const sfx=group==='lead'?'leads':'payment';
+  const q=(document.getElementById('search-'+sfx)?.value||'').toLowerCase();
+  let list=contacts.filter(c=>c.group===group);
+  if(q) list=list.filter(c=>
+    c.name.toLowerCase().includes(q)||c.phone.includes(q)||
+    c.status.toLowerCase().includes(q)||(c.insurer||'').toLowerCase().includes(q)||(c.family||'').toLowerCase().includes(q)
+  );
+  const total=list.length, red=list.filter(c=>c.priority==='red').length,
+        green=list.filter(c=>c.priority==='green').length,
+        cb=list.filter(c=>/call back|callback|monday|5:30/i.test(c.status)).length;
+  document.getElementById('stats-'+sfx).innerHTML=`
+    <div class="stat-card"><div class="stat-lbl">Total</div><div class="stat-val c-blue">${total}</div></div>
+    <div class="stat-card"><div class="stat-lbl">High priority</div><div class="stat-val c-red">${red}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Resolved</div><div class="stat-val c-green">${green}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Call-backs</div><div class="stat-val c-amber">${cb}</div></div>`;
+  document.getElementById('list-'+sfx).innerHTML=
+    list.length ? list.map(c=>cardHTML(c,group)).join('') : '<div class="empty">No contacts found.</div>';
+}
+
+/* Re-render only the header row of one card (keeps body open/intact) */
+function refreshHeader(id, group){
+  const c=contacts.find(x=>x.id===id);
+  if(!c) return;
+  const card=document.getElementById('card-'+id);
+  if(!card) return;
+  const hdr=card.querySelector('.contact-header');
+  if(!hdr) return;
+  hdr.innerHTML=`
+    <div class="avatar ${avCls(c.priority)}">${esc(ini(c.name))}</div>
+    <div class="contact-info">
+      <div class="contact-name">${esc(c.name)}</div>
+      <div class="contact-meta">${esc(c.phone)}${c.insurer?' · '+esc(c.insurer):''}</div>
+    </div>
+    <span class="status-pill ${pillCls(c.priority)}">${esc(c.status.slice(0,36))}${c.status.length>36?'…':''}</span>
+    <svg class="chevron${openCards.has(id)?' open':''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
+  hdr.onclick=()=>toggle(id);
+}
+
+/* =========================================================
+   MUTATIONS
+   ========================================================= */
+function upd(id,field,val){
+  const c=contacts.find(x=>x.id===id); if(!c)return;
+  c[field]=val; c.updatedAt=nowISO(); saveData();
+}
+
+function commitStatus(id, group){
+  const inp=document.getElementById('sinp-'+id); if(!inp)return;
+  const nv=inp.value.trim();
+  const c=contacts.find(x=>x.id===id); if(!c||!nv||nv===c.status)return;
+  c.status=nv; c.updatedAt=nowISO();
+  if(!c.statusHistory) c.statusHistory=[];
+  c.statusHistory.push({status:nv, ts:nowISO()});
+  saveData();
+  // patch history panel in-place
+  const hel=document.getElementById('hist-'+id);
+  if(hel) hel.innerHTML=histHTML(c);
+  // flash
+  const fl=document.getElementById('flash-'+id);
+  if(fl){ fl.classList.add('show'); setTimeout(()=>fl.classList.remove('show'),1800); }
+  refreshHeader(id,group);
+}
+
+function toggle(id){
+  if(openCards.has(id)) openCards.delete(id); else openCards.add(id);
+  const card=document.getElementById('card-'+id); if(!card)return;
+  card.querySelector('.contact-body')?.classList.toggle('open',openCards.has(id));
+  card.querySelector('.chevron')?.classList.toggle('open',openCards.has(id));
+  card.classList.toggle('is-open',openCards.has(id));
+}
+
+function addNote(id, group){
+  const inp=document.getElementById('ni-'+id);
+  const text=(inp?.value||'').trim(); if(!text)return;
+  const c=contacts.find(x=>x.id===id); if(!c)return;
+  if(!c.notes) c.notes=[];
+  c.notes.push({text, date:fmtFull(nowISO())});
+  inp.value=''; c.updatedAt=nowISO(); saveData();
+  const el=document.getElementById('notes-'+id);
+  if(el) el.innerHTML=notesHTML(c);
+  // update note count label
+  const lbl=document.querySelector(`#card-${id} .sec-label:last-of-type`);
+  toast('Note added.');
+}
+
+function delNote(lid,ni){
+  const c=contacts.find(x=>x.id===lid); if(!c)return;
+  c.notes.splice(ni,1); c.updatedAt=nowISO(); saveData();
+  const el=document.getElementById('notes-'+lid);
+  if(el) el.innerHTML=notesHTML(c);
+}
+
+function delContact(id,group){
+  if(!confirm('Remove this contact? This cannot be undone.'))return;
+  contacts=contacts.filter(x=>x.id!==id);
+  openCards.delete(id); saveData(); renderList(group); toast('Contact removed.');
+}
+
+/* =========================================================
+   ADD MODAL
+   ========================================================= */
+const MODAL_FIELDS=['new-name','new-phone','new-dob','new-family','new-insurer','new-policy','new-facetime','new-status','new-issue'];
+function openAdd(t){ addTarget=t; document.getElementById('modal-title').textContent=t==='lead'?'New Lead':'New Payment Client'; document.getElementById('add-modal').classList.add('open'); document.getElementById('new-name').focus(); }
+function closeAdd(){ document.getElementById('add-modal').classList.remove('open'); MODAL_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); document.getElementById('new-priority').value='amber'; }
+function saveNew(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){document.getElementById('new-name').focus();toast('Name is required.');return;}
+  const status=document.getElementById('new-status').value.trim()||'New contact';
+  const ts=nowISO();
+  contacts.push({id:nextId++,name,phone:document.getElementById('new-phone').value.trim(),dob:document.getElementById('new-dob').value.trim(),family:document.getElementById('new-family').value.trim(),insurer:document.getElementById('new-insurer').value.trim(),policy:document.getElementById('new-policy').value.trim(),facetime:document.getElementById('new-facetime').value.trim(),priority:document.getElementById('new-priority').value,status,issue:document.getElementById('new-issue').value.trim(),notes:[],group:addTarget,updatedAt:ts,statusHistory:[{status,ts}]});
+  saveData(); closeAdd(); renderList(addTarget); toast('Contact added.');
+}
+document.getElementById('add-modal').addEventListener('click',function(e){if(e.target===this)closeAdd();});
+
+/* =========================================================
+   DATE CHIPS
+   ========================================================= */
+function setChip(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  dateRange=el.dataset.range;
+  document.getElementById('custom-range').classList.toggle('show',dateRange==='custom');
+}
+
+/* =========================================================
+   REPORT
+   ========================================================= */
+const RANGE_LABELS={today:'Today only',yesterday:'Yesterday only',week:'Last 7 days',month:'This month',all:'All time',custom:'Custom range'};
+const TYPE_LABELS={full:'Full Status Report',lead:'Final Expense Leads',payment:'Payment Clients',priority:'High Priority Contacts',callback:'Scheduled Call-Backs',cancel:'Wants to Cancel',resolved:'Resolved / Closed'};
+
+function buildReport(){
+  const type=document.getElementById('report-type').value;
+  const agent=document.getElementById('report-agent').value.trim()||'Agent';
+  const extra=document.getElementById('report-notes').value.trim();
+  const now=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const rlabel=RANGE_LABELS[dateRange]||dateRange;
+
+  let pool=contacts;
+  if(type==='lead') pool=contacts.filter(c=>c.group==='lead');
+  else if(type==='payment') pool=contacts.filter(c=>c.group==='payment');
+  else if(type==='priority') pool=contacts.filter(c=>c.priority==='red');
+  else if(type==='callback') pool=contacts.filter(c=>/call back|callback|monday|5:30/i.test(c.status));
+  else if(type==='cancel') pool=contacts.filter(c=>/cancel/i.test(c.status+c.issue));
+  else if(type==='resolved') pool=contacts.filter(c=>c.priority==='green');
+
+  // For each contact, collect only status history entries within the date range
+  const included=pool.map(c=>{
+    const entries=dateRange==='all'?(c.statusHistory||[]):(c.statusHistory||[]).filter(h=>inRange(h.ts));
+    return entries.length?{c,entries}:null;
+  }).filter(Boolean);
+
+  const W=48, L='='.repeat(W), D='-'.repeat(W);
+  let out=`${L}\n  ${TYPE_LABELS[type]}\n  Agent: ${agent}\n  Date: ${now}\n  Filter: ${rlabel}\n${L}\n\n`;
+  if(extra) out+=`Agent Notes:\n${extra}\n\n`;
+
+  if(!included.length){
+    out+=`No contacts have status updates for: ${rlabel}.\n\nTip: try selecting "All time" or a wider date range.\n\n${L}\n`;
+    return out;
+  }
+
+  ['lead','payment'].forEach(g=>{
+    const grp=included.filter(x=>x.c.group===g);
+    if(!grp.length)return;
+    out+=`${D}\n  ${g==='lead'?'FINAL EXPENSE LEADS':'PAYMENT CLIENTS'} — ${grp.length} contact${grp.length!==1?'s':''}\n${D}\n\n`;
+    grp.forEach(({c,entries},i)=>{
+      const flag={red:'[HIGH PRIORITY]',green:'[RESOLVED]',blue:'[NEW LEAD]',amber:''}[c.priority]||'';
+      out+=`${i+1}. ${c.name}${flag?' '+flag:''}\n`;
+      out+=`   Phone:   ${c.phone||'—'}\n`;
+      if(c.dob)     out+=`   DOB:     ${c.dob}\n`;
+      if(c.insurer) out+=`   Carrier: ${c.insurer}\n`;
+      if(c.policy)  out+=`   Policy:  ${c.policy}\n`;
+      if(c.family)  out+=`   Family:  ${c.family}\n`;
+      if(c.facetime)out+=`   FaceTime: ${c.facetime}\n`;
+      out+=`   Current status: ${c.status}\n`;
+      if(c.issue)   out+=`   Action needed: ${c.issue}\n`;
+      if(dateRange!=='all'&&entries.length){
+        out+=`   — Status updates (${rlabel}) —\n`;
+        entries.slice().reverse().forEach(h=>{ out+=`     [${fmtFull(h.ts)}] ${h.status}\n`; });
+      }
+      if((c.notes||[]).length){ out+=`   Notes:\n`; c.notes.forEach(n=>{ out+=`     [${n.date}] ${n.text}\n`; }); }
+      out+='\n';
+    });
+  });
+
+  out+=`${L}\n  SUMMARY\n${L}\n`;
+  out+=`  Contacts in report: ${included.length}\n`;
+  out+=`  High priority:      ${included.filter(x=>x.c.priority==='red').length}\n`;
+  out+=`  Resolved:           ${included.filter(x=>x.c.priority==='green').length}\n`;
+  out+=`  Call-backs:         ${included.filter(x=>/call back|callback|monday|5:30/i.test(x.c.status)).length}\n`;
+  out+=`  Wants to cancel:    ${included.filter(x=>/cancel/i.test(x.c.status+x.c.issue)).length}\n`;
+  out+=`  Date filter:        ${rlabel}\n`;
+  out+=`${L}\n`;
+  return out;
+}
+
+function generateReport(){
+  const txt=buildReport();
+  document.getElementById('report-text').textContent=txt;
+  document.getElementById('report-output').style.display='block';
+  document.getElementById('report-output').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function copyReport(){
+  const txt=document.getElementById('report-text').textContent;
+  if(!txt){toast('Generate a report first.');return;}
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied!')).catch(()=>toast('Copy failed — select manually.'));
+}
+function downloadReport(){
+  const txt=buildReport();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+  a.download='report-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.click(); toast('Downloaded.');
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+updateBadges();
+renderList('lead');
+
+// Register service worker for offline support
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
